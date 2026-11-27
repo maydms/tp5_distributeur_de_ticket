@@ -33,4 +33,77 @@ class TicketMachineTest {
 		assertEquals(10 + 20, machine.getBalance(), "La balance n'est pas correctement mise à jour");
 	}
 
+	@Test
+	// S3 : on n’imprime pas le ticket si le montant inséré est insuffisant
+	void dontPrintIfInsufficient() {
+		//Given : Machine vide, prix 50ctm
+		//When : Insert 49ctm
+		machine.insertMoney(PRICE-1);
+		//Then : n'imprime pas de ticket
+		assertFalse(machine.printTicket(), "On a pu imprimer le ticket alors que le montant est insuffisant");
+
+	}
+
+	@Test
+	//S4 :  on imprime le ticket si le montant inséré est suffisant
+	void printIfSufficient() {
+		//Given : Machine vide, prix 50 ctm
+		//When : insert 50
+		machine.insertMoney(PRICE);
+		//Then : imprime de ticket
+		assertTrue(machine.printTicket(), "Le ticket ne s'imprime pas alors que le montant est sufisant");
+
+	}
+
+	@Test
+	//S5 :  Quand on imprime un ticket la balance est décrémentée du prix du ticket
+	void decreaseBalance(){
+		//Given : Machine vide, prix 50ctm
+		//When : Insert 51 and print
+		machine.insertMoney(PRICE+1);
+		machine.printTicket();
+		//Then : Reste 1 ctm
+		assertEquals(1,machine.getBalance(), "Ne decremente pas bien la balance");
+	}
+
+	@Test
+	//S6 :  le montant collecté est mis à jour quand on imprime un ticket (pas avant)
+	void updateTotalMontant(){
+		int total=machine.getTotal();
+		machine.insertMoney(PRICE);
+		assertEquals(machine.getTotal(), total );
+		machine.printTicket();
+		assertEquals(total+PRICE,machine.getTotal(), "Le total ne se met pas a jour");
+	}
+
+	@Test
+		// S7 : refund() rend correctement la monnaie
+	void refundReturnsCorrectAmount() {
+		machine.insertMoney(100);
+		int refundAmount = machine.refund();
+		assertEquals(100, refundAmount, "Le montant remboursé est incorrect");
+	}
+
+	@Test
+	//S8 : refund() remet la balance à zéro
+	void refundPutBalanceToZero(){
+		machine.insertMoney(PRICE);
+		machine.refund();
+		assertEquals(0,machine.getBalance());
+	}
+
+	@Test
+	// S9 : On ne peut pas insérer un montant négatif
+	void insertNegativeAmountThrowsException() {
+		assertThrows(IllegalArgumentException.class, () -> machine.insertMoney(-10), "L'insertion d'un montant négatif devrait lever une exception");
+	}
+
+	@Test
+	// S10 : On ne peut pas créer de machine qui délivre des tickets dont le prix est négatif
+	void createMachineWithNegativePriceThrowsException() {
+		assertThrows(IllegalArgumentException.class, () -> new TicketMachine(-50), "La création d'une machine avec un prix négatif devrait lever une exception");
+	}
+
+
+
 }
